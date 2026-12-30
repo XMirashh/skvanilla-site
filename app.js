@@ -97,7 +97,7 @@
   setInterval(fetchServerOnline, 60000);
 
   // ===== НАВИГАЦИЯ ПО СТРАНИЦАМ (SPA-переключение разделов) =====
-  const validPages = new Set(["home", "rules", "donate", "discord"]);
+  const validPages = new Set(["home", "info", "rules", "donate", "discord"]);
   const pageViews = document.querySelectorAll(".page-view[data-page]");
   const navLinks = document.querySelectorAll(".nav-link[data-nav]");
 

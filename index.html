@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SkVanilla — Minecraft Сервер</title>
   <meta name="description" content="Официальный сайт Minecraft-сервера в стиле Sculk: правила, донат и Discord-сообщество." />
-  <link rel="icon" type="image/png" href="assets/favicon.png?v=8" />
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=10" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=10" />
 </head>
 <body>
   <!-- Анимированный фон со спорами скалка -->
@@ -29,6 +29,7 @@
 
       <nav class="nav" id="main-nav" aria-label="Основная навигация">
         <a href="#home" class="nav-link active" data-nav="home" data-go-page="home">Главная</a>
+        <a href="#info" class="nav-link" data-nav="info" data-go-page="info">Информация</a>
         <a href="#rules" class="nav-link" data-nav="rules" data-go-page="rules">Правила</a>
         <a href="#donate" class="nav-link" data-nav="donate" data-go-page="donate">Донат</a>
       </nav>
@@ -101,11 +102,13 @@
           </div>
 
           <div class="quick-links">
-            <a href="#rules" class="quick-link" data-go-page="rules">01. Правила сервера</a>
+            <a href="#info" class="quick-link" data-go-page="info">01. Информация и Ары</a>
             <span class="sep">•</span>
-            <a href="#donate" class="quick-link" data-go-page="donate">02. Привилегии</a>
+            <a href="#rules" class="quick-link" data-go-page="rules">02. Правила сервера</a>
             <span class="sep">•</span>
-            <a href="#discord" class="quick-link" data-go-page="discord">03. Наш Discord</a>
+            <a href="#donate" class="quick-link" data-go-page="donate">03. Донат</a>
+            <span class="sep">•</span>
+            <a href="#discord" class="quick-link" data-go-page="discord">04. Наш Discord</a>
           </div>
         </div>
 
@@ -124,12 +127,107 @@
       </div>
     </section>
 
-    <!-- Раздел 1: Правила сервера -->
+    <!-- Раздел 1: Информация (Ары и пояснения к правилам) -->
+    <section class="section page-view" id="info" data-page="info">
+      <div class="container">
+        <a href="#home" class="back-home-btn" data-go-page="home">← На главную</a>
+        <div class="section-head">
+          <span class="section-kicker">01 / СПРАВОЧНИК ИГРОКА</span>
+          <h2 class="section-title">Информация и пояснения</h2>
+          <p class="section-subtitle">
+            Что такое Ары, как устроена система штрафов и важные пояснения к правилам SkVanilla.
+          </p>
+        </div>
+
+        <div class="info-grid">
+          <article class="info-card info-card-featured">
+            <div class="info-card-top">
+              <span class="info-badge">ВАЛЮТА СЕРВЕРА</span>
+            </div>
+            <h3>Что такое Ары (АР)?</h3>
+            <p>
+              <strong>Ары (АР)</strong> — основная игровая валюта на сервере <strong>SkVanilla</strong>, которая используется в торговле между игроками и для оплаты штрафов.
+            </p>
+            <div class="info-highlight-box">
+              <strong>1 АР = 1 блок алмазной руды</strong>
+              <span>Подходит как <strong>обычная алмазная руда</strong>, так и <strong>глубинносланцевая алмазная руда</strong> (добытая киркой на «Шёлковое касание»).</span>
+            </div>
+            <ul class="info-list">
+              <li>Обычная алмазная руда и глубинносланцевая ценятся одинаково: <strong>1 к 1</strong>.</li>
+              <li>Обычные алмазы (не руда) не заменяют Ары при оплате штрафов, если иное не согласовано.</li>
+              <li>Удобно считать стаками: <strong>64 АР = 1 стак руды</strong> (например, 512 ар = 8 стаков).</li>
+            </ul>
+          </article>
+
+          <article class="info-card">
+            <div class="info-card-top">
+              <span class="info-badge">ШТРАФЫ</span>
+            </div>
+            <h3>Как работает система штрафов?</h3>
+            <p>
+              На сервере вместо мгновенных банов за большинство нарушений действует <strong>штраф в Арах</strong> — его размер зависит от тяжести нарушения (от <strong>48 ар</strong> до <strong>1024 ар</strong>).
+            </p>
+            <ul class="info-list">
+              <li>На оплату штрафа даётся ровно <strong>24 часа</strong>.</li>
+              <li>Если штраф не оплачен вовремя — выдаётся основное наказание (мут или варн).</li>
+              <li>За нарушения со штрафом <strong>баны не применяются</strong> — только штраф, мут или варн.</li>
+              <li><strong>Исключения без штрафа:</strong> разделы 1 (Общие) и 2 (Читы/ПО), а также доксинг (5.4, 11.5) и дюпы (8.3).</li>
+            </ul>
+          </article>
+
+          <article class="info-card">
+            <div class="info-card-top">
+              <span class="info-badge">НАКАЗАНИЯ</span>
+            </div>
+            <h3>Варны, муты и апелляции</h3>
+            <p>
+              Если нарушать правила повторно или не оплачивать штрафы, наказания усиливаются по понятной шкале:
+            </p>
+            <ul class="info-list">
+              <li><strong>Варны накапливаются:</strong> 3 варна → бан на <strong>30 дней</strong>, 5 варнов → бан на <strong>90 дней</strong>.</li>
+              <li><strong>Мут</strong> (в чате или голосовом чате) — от <strong>30 минут до 24 часов</strong>.</li>
+              <li><strong>Апелляция</strong> подаётся через специальную форму в Discord в течение <strong>7 дней</strong> после наказания.</li>
+              <li>Снятие варна возможно только по решению администрации (например, за активное исправление).</li>
+            </ul>
+          </article>
+
+          <article class="info-card">
+            <div class="info-card-top">
+              <span class="info-badge">ГЕЙМПЛЕЙ И МОДЫ</span>
+            </div>
+            <h3>Пояснения к игре на сервере</h3>
+            <p>
+              Короткие памятки, чтобы комфортно играть на SkVanilla и не получить случайный штраф:
+            </p>
+            <ul class="info-list">
+              <li><strong>Нет обязательного RP:</strong> можно общаться и играть свободно, главное соблюдать уважение и правила приличия.</li>
+              <li><strong>Дистанция построек:</strong> не стройтесь ближе <strong>50 блоков</strong> к чужим базам без согласия владельца.</li>
+              <li><strong>Разрешённые моды:</strong> OptiFine, Sodium, голосовой чат, Litematica (строго без <code>printer</code>).</li>
+              <li><strong>Крупные сделки:</strong> обязательно делайте скриншоты — без доказательств жалобы на обман не рассматриваются.</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="info-cta-row">
+          <a href="#rules" class="btn btn-primary" data-go-page="rules">
+            <span>Открыть все правила</span>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M5 12h14M13 5l7 7-7 7"/>
+            </svg>
+          </a>
+          <a href="https://discord.gg/nhn8vzBtx" target="_blank" rel="noopener noreferrer" class="btn btn-outline" data-bind-href="discordUrl">
+            <span>Задать вопрос в Discord</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Раздел 2: Правила сервера -->
     <section class="section page-view" id="rules" data-page="rules">
       <div class="container">
         <a href="#home" class="back-home-btn" data-go-page="home">← На главную</a>
         <div class="section-head">
-          <span class="section-kicker">01 / КОДЕКС ГЛУБИН</span>
+          <span class="section-kicker">02 / КОДЕКС ГЛУБИН</span>
           <h2 class="section-title">Правила сервера</h2>
           <p class="section-subtitle">
             Штрафная система в Арах — размер штрафа соответствует тяжести нарушения.
@@ -256,6 +354,7 @@
       </div>
       <div class="footer-links">
         <a href="#home" data-go-page="home">Главная</a>
+        <a href="#info" data-go-page="info">Информация</a>
         <a href="#rules" data-go-page="rules">Правила</a>
         <a href="#donate" data-go-page="donate">Донат</a>
         <a href="#discord" data-go-page="discord">Discord</a>
@@ -395,7 +494,7 @@
   <!-- Всплывающее уведомление -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=9"></script>
-  <script src="app.js?v=9"></script>
+  <script src="config.js?v=10"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>
