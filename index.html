@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SkVanilla — Minecraft Сервер</title>
   <meta name="description" content="Официальный сайт Minecraft-сервера в стиле Sculk: правила, донат и Discord-сообщество." />
-  <link rel="icon" type="image/png" href="assets/favicon.png?v=3" />
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=5" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <!-- Анимированный фон со спорами скалка -->
@@ -79,7 +79,10 @@
 
           <div class="hero-actions">
             <button type="button" class="ip-copy-btn" id="copy-ip-btn" title="Нажмите, чтобы скопировать IP">
-              <span class="ip-label">IP СЕРВЕРА</span>
+              <span class="ip-label ip-online-pill" id="server-online-pill">
+                <span class="online-dot" id="server-online-dot"></span>
+                <span id="server-online-text">...</span>
+              </span>
               <span class="ip-value" data-bind="serverIp">skvanilla.space</span>
               <span class="ip-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -386,7 +389,7 @@
   <!-- Всплывающее уведомление -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="config.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

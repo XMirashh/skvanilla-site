@@ -394,13 +394,40 @@ main {
 }
 
 .ip-label {
-  font-size: 0.68rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--sculk-cyan);
-  padding: 0.2rem 0.48rem;
-  border-radius: 6px;
+  letter-spacing: 0.03em;
+  color: var(--sculk-cyan-bright);
+  padding: 0.24rem 0.6rem;
+  border-radius: 7px;
   background: rgba(0, 232, 208, 0.12);
+  border: 1px solid rgba(0, 232, 208, 0.24);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  white-space: nowrap;
+}
+
+.ip-online-pill.is-offline {
+  color: #ff9c8a;
+  background: rgba(255, 100, 90, 0.12);
+  border-color: rgba(255, 100, 90, 0.3);
+}
+
+.online-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sculk-cyan);
+  box-shadow: 0 0 8px var(--sculk-cyan);
+  animation: sculkPulse 2.2s infinite ease-in-out;
+}
+
+.ip-online-pill.is-offline .online-dot {
+  background: #ff6b6b;
+  box-shadow: 0 0 8px rgba(255, 107, 107, 0.75);
+  animation: none;
 }
 
 .ip-value {

@@ -42,6 +42,60 @@
     });
   }
 
+  // Живой онлайн Minecraft-сервера (online / max)
+  const onlinePillEl = document.getElementById("server-online-pill");
+  const onlineTextEl = document.getElementById("server-online-text");
+
+  async function fetchServerOnline() {
+    if (!onlineTextEl || !cfg.serverIp) return;
+    const ip = encodeURIComponent(cfg.serverIp);
+
+    const sources = [
+      async () => {
+        const res = await fetch(`https://api.mcsrvstat.us/3/${ip}`);
+        if (!res.ok) throw new Error("mcsrvstat failed");
+        const data = await res.json();
+        return {
+          online: Boolean(data.online),
+          players: data.players?.online ?? 0,
+          max: data.players?.max ?? 0
+        };
+      },
+      async () => {
+        const res = await fetch(`https://api.mcstatus.io/v2/status/java/${ip}`);
+        if (!res.ok) throw new Error("mcstatus failed");
+        const data = await res.json();
+        return {
+          online: Boolean(data.online),
+          players: data.players?.online ?? 0,
+          max: data.players?.max ?? 0
+        };
+      }
+    ];
+
+    for (const load of sources) {
+      try {
+        const status = await load();
+        if (status.online) {
+          onlinePillEl?.classList.remove("is-offline");
+          onlineTextEl.textContent = `${status.players}/${status.max}`;
+        } else {
+          onlinePillEl?.classList.add("is-offline");
+          onlineTextEl.textContent = "Отключен";
+        }
+        return;
+      } catch {
+        // пробуем следующий источник
+      }
+    }
+
+    onlinePillEl?.classList.add("is-offline");
+    onlineTextEl.textContent = "Отключен";
+  }
+
+  fetchServerOnline();
+  setInterval(fetchServerOnline, 60000);
+
   // ===== НАВИГАЦИЯ ПО СТРАНИЦАМ (SPA-переключение разделов) =====
   const validPages = new Set(["home", "rules", "donate", "discord"]);
   const pageViews = document.querySelectorAll(".page-view[data-page]");
