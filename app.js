@@ -175,10 +175,113 @@
   renderRuleTabs();
   renderRules();
 
-  // ===== ДОНАТ =====
+  // ===== ДОНАТ И КОРЗИНА =====
   const donateTabsEl = document.getElementById("donate-tabs");
   const donateListEl = document.getElementById("donate-list");
+  const openCartBtn = document.getElementById("open-cart-btn");
+  const cartCountEl = document.getElementById("cart-count");
+  const cartTotalMiniEl = document.getElementById("cart-total-mini");
+
   let activeDonateCat = cfg.donateCategories[0]?.id || "ranks";
+  const CART_STORAGE_KEY = "skvanilla_cart_v1";
+
+  function loadCart() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || "[]");
+      if (!Array.isArray(raw)) return [];
+      // Оставляем только актуальные товары из config.js
+      return raw.filter((entry) => cfg.donateItems.some((item) => item.id === entry.id));
+    } catch {
+      return [];
+    }
+  }
+
+  let cart = loadCart();
+
+  function saveCart() {
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  function getItemById(id) {
+    return cfg.donateItems.find((item) => item.id === id);
+  }
+
+  function getCartTotals() {
+    let totalSum = 0;
+    let uniqueCount = cart.length;
+    for (const entry of cart) {
+      const item = getItemById(entry.id);
+      if (item) totalSum += item.price * entry.qty;
+    }
+    return { uniqueCount, totalSum };
+  }
+
+  function updateCartBadge() {
+    const { uniqueCount, totalSum } = getCartTotals();
+    if (cartCountEl) cartCountEl.textContent = String(uniqueCount);
+    if (cartTotalMiniEl) cartTotalMiniEl.textContent = `${totalSum} ₽`;
+  }
+
+  function addToCart(itemId, addQty = 1) {
+    const item = getItemById(itemId);
+    if (!item) return;
+
+    const existing = cart.find((e) => e.id === itemId);
+
+    if (item.stackable) {
+      const maxQ = item.maxQuantity || 1000;
+      const cleanAdd = Math.max(1, Math.min(maxQ, Math.floor(Number(addQty) || 1)));
+      if (existing) {
+        const nextQty = Math.min(maxQ, existing.qty + cleanAdd);
+        if (nextQty === existing.qty) {
+          showToast(`Максимум для «${item.name}» — ${maxQ} шт.`);
+        } else {
+          existing.qty = nextQty;
+          showToast(`${item.name} — ${existing.qty} (${existing.qty * item.price} ${item.currency})`);
+        }
+      } else {
+        cart.push({ id: item.id, qty: cleanAdd });
+        showToast(`Добавлено: ${item.name} — ${cleanAdd} (${cleanAdd * item.price} ${item.currency})`);
+      }
+    } else {
+      if (existing) {
+        showToast(`«${item.name}» уже в корзине`);
+        openCartModal();
+        return;
+      }
+      cart.push({ id: item.id, qty: 1 });
+      showToast(`«${item.name}» добавлено в корзину`);
+    }
+
+    saveCart();
+    updateCartBadge();
+    renderDonateItems();
+  }
+
+  function setStackQty(itemId, newQty) {
+    const item = getItemById(itemId);
+    const existing = cart.find((e) => e.id === itemId);
+    if (!item || !existing) return;
+
+    const maxQ = item.maxQuantity || 1000;
+    const clamped = Math.max(1, Math.min(maxQ, Math.floor(Number(newQty) || 1)));
+    existing.qty = clamped;
+    saveCart();
+    updateCartBadge();
+    renderCartModalItems();
+  }
+
+  function removeFromCart(itemId) {
+    cart = cart.filter((e) => e.id !== itemId);
+    saveCart();
+    updateCartBadge();
+    renderDonateItems();
+    renderCartModalItems();
+  }
 
   function renderDonateTabs() {
     donateTabsEl.innerHTML = cfg.donateCategories
@@ -207,97 +310,280 @@
   function renderDonateItems() {
     const items = cfg.donateItems.filter((item) => item.category === activeDonateCat);
     donateListEl.innerHTML = items
-      .map(
-        (item) => `
+      .map((item) => {
+        const inCart = cart.find((e) => e.id === item.id);
+        const maxQ = item.maxQuantity || 1000;
+
+        const stackPickerHtml = item.stackable
+          ? `
+            <div class="stack-picker" data-stack-box="${escapeHtml(item.id)}">
+              <div class="stack-row">
+                <button type="button" class="qty-btn" data-card-dec="${escapeHtml(item.id)}" aria-label="Уменьшить">−</button>
+                <input
+                  type="number"
+                  class="qty-input"
+                  min="1"
+                  max="${maxQ}"
+                  value="10"
+                  data-card-qty="${escapeHtml(item.id)}"
+                />
+                <button type="button" class="qty-btn" data-card-inc="${escapeHtml(item.id)}" aria-label="Увеличить">+</button>
+              </div>
+              <div class="quick-qty-row">
+                <button type="button" class="quick-qty-chip" data-quick-set="${escapeHtml(item.id)}" data-val="10">10 ₽</button>
+                <button type="button" class="quick-qty-chip" data-quick-set="${escapeHtml(item.id)}" data-val="50">50 ₽</button>
+                <button type="button" class="quick-qty-chip" data-quick-set="${escapeHtml(item.id)}" data-val="100">100 ₽</button>
+                <button type="button" class="quick-qty-chip" data-quick-set="${escapeHtml(item.id)}" data-val="${maxQ}">${maxQ} ₽</button>
+              </div>
+            </div>
+          `
+          : "";
+
+        const pricePrefix = item.pricePrefix ? escapeHtml(item.pricePrefix) : "";
+        const oldPriceHtml = item.oldPrice
+          ? `<span class="donate-old-price">${pricePrefix}${item.oldPrice}${escapeHtml(item.currency)}</span>`
+          : "";
+
+        const bagIconSvg = inCart && !item.stackable
+          ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>`
+          : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"></path><path d="M9 7V5a3 3 0 0 1 6 0v2"></path></svg>`;
+
+        const bagBadgeHtml = inCart && item.stackable
+          ? `<span class="bag-count-pill">${inCart.qty}</span>`
+          : "";
+
+        const bagTitle = item.stackable
+          ? inCart
+            ? `Добавить в корзину (уже ${inCart.qty} шт.)`
+            : "Добавить в корзину"
+          : inCart
+            ? "Уже в корзине — нажмите, чтобы открыть"
+            : "Добавить в корзину";
+
+        return `
           <article class="donate-card ${item.featured ? "featured" : ""}" data-accent="${escapeHtml(item.accent || "teal")}">
-            <div class="donate-head">
-              <h3 class="donate-name">${escapeHtml(item.name)}</h3>
-              ${item.badge ? `<span class="donate-badge">${escapeHtml(item.badge)}</span>` : ""}
+            <div class="donate-main-row">
+              <div class="donate-main-info">
+                <h3 class="donate-name">${escapeHtml(item.name)}</h3>
+                ${oldPriceHtml}
+                <div class="donate-price-row">
+                  <span class="donate-price">${pricePrefix}${item.price}${escapeHtml(item.currency)}</span>
+                  <span class="donate-period">/ ${escapeHtml(item.period)}</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="donate-bag-btn ${inCart ? "in-cart" : ""}"
+                data-add-id="${escapeHtml(item.id)}"
+                title="${bagTitle}"
+                aria-label="${bagTitle}"
+              >
+                ${bagIconSvg}
+                ${bagBadgeHtml}
+              </button>
             </div>
-            <div class="donate-price-row">
-              <span class="donate-price">${item.price} ${escapeHtml(item.currency)}</span>
-              <span class="donate-period">/ ${escapeHtml(item.period)}</span>
+            <div class="donate-details">
+              <p class="donate-desc">${escapeHtml(item.shortDesc)}</p>
+              <ul class="donate-perks">
+                ${item.perks.map((perk) => `<li>${escapeHtml(perk)}</li>`).join("")}
+              </ul>
+              ${stackPickerHtml}
             </div>
-            <p class="donate-desc">${escapeHtml(item.shortDesc)}</p>
-            <ul class="donate-perks">
-              ${item.perks.map((perk) => `<li>${escapeHtml(perk)}</li>`).join("")}
-            </ul>
-            <button
-              type="button"
-              class="btn ${item.featured ? "btn-primary" : "btn-outline"} btn-full"
-              data-buy-id="${escapeHtml(item.id)}"
-            >
-              Купить
-            </button>
           </article>
-        `
-      )
+        `;
+      })
       .join("");
 
-    donateListEl.querySelectorAll("[data-buy-id]").forEach((btn) => {
+    // Обработчики для стакабельных карточек
+    donateListEl.querySelectorAll("[data-card-dec]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const item = cfg.donateItems.find((i) => i.id === btn.getAttribute("data-buy-id"));
-        if (item) openDonateModal(item);
+        const id = btn.getAttribute("data-card-dec");
+        const input = donateListEl.querySelector(`[data-card-qty="${id}"]`);
+        if (input) input.value = String(Math.max(1, (parseInt(input.value, 10) || 1) - 1));
+      });
+    });
+
+    donateListEl.querySelectorAll("[data-card-inc]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-card-inc");
+        const item = getItemById(id);
+        const maxQ = item?.maxQuantity || 1000;
+        const input = donateListEl.querySelector(`[data-card-qty="${id}"]`);
+        if (input) input.value = String(Math.min(maxQ, (parseInt(input.value, 10) || 1) + 1));
+      });
+    });
+
+    donateListEl.querySelectorAll("[data-quick-set]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-quick-set");
+        const val = btn.getAttribute("data-val");
+        const input = donateListEl.querySelector(`[data-card-qty="${id}"]`);
+        if (input) input.value = val;
+      });
+    });
+
+    donateListEl.querySelectorAll("[data-add-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-add-id");
+        const item = getItemById(id);
+        if (!item) return;
+        if (item.stackable) {
+          const input = donateListEl.querySelector(`[data-card-qty="${id}"]`);
+          const qty = input ? parseInt(input.value, 10) || 1 : 1;
+          addToCart(id, qty);
+        } else {
+          addToCart(id, 1);
+        }
       });
     });
   }
 
   renderDonateTabs();
   renderDonateItems();
+  updateCartBadge();
 
-  // ===== МОДАЛКА ПОКУПКИ =====
+  // ===== МОДАЛКА КОРЗИНЫ И ОФОРМЛЕНИЯ =====
   const modalBackdrop = document.getElementById("donate-modal");
   const modalCloseBtn = document.getElementById("modal-close");
-  const modalTitle = document.getElementById("modal-title");
-  const modalPrice = document.getElementById("modal-price");
-  const modalDesc = document.getElementById("modal-desc");
+  const cartItemsListEl = document.getElementById("cart-items-list");
+  const cartTotalPriceEl = document.getElementById("cart-total-price");
   const pluginNotice = document.getElementById("plugin-notice");
   const donateForm = document.getElementById("donate-form");
   const nicknameInput = document.getElementById("mc-nickname");
   const submitBtn = document.getElementById("modal-submit-btn");
 
-  let selectedItem = null;
+  function renderCartModalItems() {
+    const { totalSum } = getCartTotals();
+    cartTotalPriceEl.textContent = `${totalSum} ₽`;
 
-  function openDonateModal(item) {
-    selectedItem = item;
-    modalTitle.textContent = item.name;
-    modalPrice.textContent = `${item.price} ${item.currency} • ${item.period}`;
-    modalDesc.textContent = item.shortDesc;
+    if (!cart.length) {
+      cartItemsListEl.innerHTML = `<div class="cart-empty">Корзина пока пуста. Добавьте привилегию, услугу или пожертвование.</div>`;
+      submitBtn.disabled = true;
+      return;
+    }
+
+    submitBtn.disabled = false;
+    cartItemsListEl.innerHTML = cart
+      .map((entry) => {
+        const item = getItemById(entry.id);
+        if (!item) return "";
+        const linePrice = item.price * entry.qty;
+        const maxQ = item.maxQuantity || 1000;
+
+        const titleText = item.stackable
+          ? `${escapeHtml(item.name)} — ${entry.qty}`
+          : escapeHtml(item.name);
+
+        const stackControls = item.stackable
+          ? `
+            <button type="button" class="qty-btn" data-cart-dec="${escapeHtml(item.id)}" aria-label="Уменьшить">−</button>
+            <input
+              type="number"
+              class="cart-qty-input"
+              min="1"
+              max="${maxQ}"
+              value="${entry.qty}"
+              data-cart-input="${escapeHtml(item.id)}"
+            />
+            <button type="button" class="qty-btn" data-cart-inc="${escapeHtml(item.id)}" aria-label="Увеличить">+</button>
+          `
+          : "";
+
+        return `
+          <div class="cart-item-row">
+            <div class="cart-item-info">
+              <span class="cart-item-name">${titleText}</span>
+              <span class="cart-item-meta">${linePrice} ${escapeHtml(item.currency)}</span>
+            </div>
+            <div class="cart-item-controls">
+              ${stackControls}
+              <button type="button" class="cart-remove-btn" data-cart-remove="${escapeHtml(item.id)}" title="Удалить">×</button>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    cartItemsListEl.querySelectorAll("[data-cart-dec]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-cart-dec");
+        const entry = cart.find((e) => e.id === id);
+        if (entry) setStackQty(id, entry.qty - 1);
+      });
+    });
+
+    cartItemsListEl.querySelectorAll("[data-cart-inc]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-cart-inc");
+        const entry = cart.find((e) => e.id === id);
+        if (entry) setStackQty(id, entry.qty + 1);
+      });
+    });
+
+    cartItemsListEl.querySelectorAll("[data-cart-input]").forEach((input) => {
+      input.addEventListener("change", () => {
+        const id = input.getAttribute("data-cart-input");
+        setStackQty(id, input.value);
+      });
+    });
+
+    cartItemsListEl.querySelectorAll("[data-cart-remove]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        removeFromCart(btn.getAttribute("data-cart-remove"));
+      });
+    });
+  }
+
+  function openCartModal() {
     pluginNotice.textContent = cfg.donateIntegration.notice;
     submitBtn.textContent = cfg.donateIntegration.enabled
       ? "Перейти к оплате"
       : "Оформить через Discord";
-
+    renderCartModalItems();
     modalBackdrop.classList.add("open");
     modalBackdrop.setAttribute("aria-hidden", "false");
     setTimeout(() => nicknameInput.focus(), 80);
   }
 
-  function closeDonateModal() {
+  function closeCartModal() {
     modalBackdrop.classList.remove("open");
     modalBackdrop.setAttribute("aria-hidden", "true");
-    selectedItem = null;
   }
 
-  modalCloseBtn.addEventListener("click", closeDonateModal);
+  if (openCartBtn) openCartBtn.addEventListener("click", openCartModal);
+  modalCloseBtn.addEventListener("click", closeCartModal);
   modalBackdrop.addEventListener("click", (e) => {
-    if (e.target === modalBackdrop) closeDonateModal();
+    if (e.target === modalBackdrop) closeCartModal();
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && modalBackdrop.classList.contains("open")) {
-      closeDonateModal();
+      closeCartModal();
     }
   });
 
   donateForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!selectedItem) return;
+    if (!cart.length) {
+      showToast("Сначала добавьте товары в корзину");
+      return;
+    }
 
     const nickname = nicknameInput.value.trim();
     if (!/^[A-Za-z0-9_]{3,16}$/.test(nickname)) {
       showToast("Введите корректный Minecraft-ник (3–16 символов)");
       return;
     }
+
+    const { totalSum } = getCartTotals();
+    const orderItems = cart.map((entry) => {
+      const item = getItemById(entry.id);
+      return {
+        id: entry.id,
+        name: item.name,
+        qty: entry.qty,
+        price: item.price * entry.qty
+      };
+    });
 
     // Точка расширения для будущего плагина и бэкенда синхронизации
     if (cfg.donateIntegration.enabled && cfg.donateIntegration.checkoutEndpoint) {
@@ -307,8 +593,8 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             nickname,
-            itemId: selectedItem.id,
-            amount: selectedItem.price
+            items: orderItems,
+            totalAmount: totalSum
           })
         });
         const data = await res.json();
@@ -322,17 +608,20 @@
       }
     }
 
-    // Пока плагин не подключён — копируем заявку и открываем Discord
-    const orderText = `Покупка: ${selectedItem.name} (${selectedItem.price} ${selectedItem.currency}) | Ник: ${nickname}`;
+    // Пока плагин не подключён — копируем заявку из корзины и открываем Discord
+    const summaryLines = orderItems
+      .map((i) => (i.qty > 1 ? `${i.name} — ${i.qty} (${i.price} ₽)` : `${i.name} (${i.price} ₽)`))
+      .join(", ");
+    const orderText = `Заказ SkVanilla | Ник: ${nickname} | Товары: ${summaryLines} | Итого: ${totalSum} ₽`;
     try {
       await navigator.clipboard.writeText(orderText);
-      showToast("Заявка скопирована! Отправьте её в Discord.");
+      showToast("Заказ скопирован! Отправьте его в Discord.");
     } catch {
       showToast("Переходим в Discord для оформления...");
     }
 
     window.open(cfg.discordUrl, "_blank", "noopener,noreferrer");
-    closeDonateModal();
+    closeCartModal();
   });
 
   // ===== АНИМАЦИЯ СПОР СКАЛКА НА CANVAS =====

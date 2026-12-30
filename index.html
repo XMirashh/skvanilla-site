@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SkVanilla — Minecraft Сервер</title>
   <meta name="description" content="Официальный сайт Minecraft-сервера в стиле Sculk: правила, донат и Discord-сообщество." />
-  <link rel="icon" type="image/png" href="assets/server-avatar.png" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -155,9 +155,17 @@
 
         <div class="donate-toolbar">
           <div class="tabs" id="donate-tabs" role="tablist" aria-label="Категории доната"></div>
-          <div class="sync-badge" title="Сайт готов к подключению серверного плагина синхронизации">
-            <span class="sync-dot"></span>
-            <span>Подготовка к автовыдаче (плагин)</span>
+          <div class="donate-toolbar-right">
+            <button type="button" class="cart-trigger-btn" id="open-cart-btn">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="9" cy="21" r="1"></circle>
+                <circle cx="20" cy="21" r="1"></circle>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+              </svg>
+              <span>Корзина</span>
+              <span class="cart-badge" id="cart-count">0</span>
+              <span class="cart-mini-total" id="cart-total-mini">0 ₽</span>
+            </button>
           </div>
         </div>
 
@@ -247,15 +255,20 @@
     </div>
   </footer>
 
-  <!-- Модальное окно покупки доната -->
+  <!-- Модальное окно корзины и оформления покупки -->
   <div class="modal-backdrop" id="donate-modal" aria-hidden="true">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal modal-cart" role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <button type="button" class="modal-close" id="modal-close" aria-label="Закрыть">×</button>
 
-      <span class="modal-kicker">ОФОРМЛЕНИЕ ПОКУПКИ</span>
-      <h3 class="modal-title" id="modal-title">Привилегия</h3>
-      <p class="modal-price" id="modal-price">399 ₽</p>
-      <p class="modal-desc" id="modal-desc"></p>
+      <span class="modal-kicker">КОРЗИНА И ОФОРМЛЕНИЕ</span>
+      <h3 class="modal-title" id="modal-title">Корзина</h3>
+
+      <div class="cart-items-list" id="cart-items-list"></div>
+
+      <div class="cart-summary-bar" id="cart-summary-bar">
+        <span>Итого к оплате:</span>
+        <strong class="cart-total-price" id="cart-total-price">0 ₽</strong>
+      </div>
 
       <form id="donate-form" class="donate-form">
         <label class="field-label" for="mc-nickname">Ваш игровой ник в Minecraft</label>
