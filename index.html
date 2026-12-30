@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkVanilla — Minecraft Сервер</title>
+  <meta name="description" content="Официальный сайт Minecraft-сервера в стиле Sculk: правила, донат и Discord-сообщество." />
+  <link rel="icon" type="image/png" href="assets/server-avatar.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Анимированный фон со спорами скалка -->
+  <canvas id="sculk-canvas" aria-hidden="true"></canvas>
+  <div class="sculk-vignette" aria-hidden="true"></div>
+
+  <!-- Навигация -->
+  <header class="header">
+    <div class="container header-inner">
+      <a href="#home" class="brand" data-go-page="home">
+        <img src="assets/server-avatar.png" alt="Аватар сервера" class="brand-avatar" />
+        <span class="brand-text">
+          <span class="brand-name" data-bind="serverName">SkVanilla</span>
+          <span class="brand-sub" data-bind="serverVersion">26.x • Java Edition</span>
+        </span>
+      </a>
+
+      <nav class="nav" id="main-nav" aria-label="Основная навигация">
+        <a href="#home" class="nav-link active" data-nav="home" data-go-page="home">Главная</a>
+        <a href="#rules" class="nav-link" data-nav="rules" data-go-page="rules">Правила</a>
+        <a href="#donate" class="nav-link" data-nav="donate" data-go-page="donate">Донат</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="https://discord.gg/nhn8vzBtx" target="_blank" rel="noopener noreferrer" class="btn btn-discord btn-sm" data-bind-href="discordUrl">
+          <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028ZM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z"/>
+          </svg>
+          <span>Discord</span>
+        </a>
+        <button class="burger" id="burger-btn" aria-label="Открыть меню" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Главный экран (Hero) -->
+    <section class="hero page-view active" id="home" data-page="home">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="status-pill">
+            <span class="pulse-dot"></span>
+            <span data-bind="serverVersion">26.x • Java Edition</span>
+          </div>
+
+          <h1 class="hero-title">
+            <span data-bind="serverName">SkVanilla</span>
+          </h1>
+          <p class="hero-tagline" data-bind="serverTagline">Погрузись в глубины тёмного мира</p>
+          <p class="hero-desc" data-bind="serverDescription">
+            Уютный и атмосферный Minecraft-сервер с честной игрой, продуманной экономикой и активным комьюнити.
+          </p>
+
+          <div class="hero-actions">
+            <button type="button" class="ip-copy-btn" id="copy-ip-btn" title="Нажмите, чтобы скопировать IP">
+              <span class="ip-label">IP СЕРВЕРА</span>
+              <span class="ip-value" data-bind="serverIp">skvanilla.space</span>
+              <span class="ip-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+              </span>
+            </button>
+
+            <a href="#donate" class="btn btn-primary" data-go-page="donate">
+              <span>Открыть донат</span>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M5 12h14M13 5l7 7-7 7"/>
+              </svg>
+            </a>
+          </div>
+
+          <div class="quick-links">
+            <a href="#rules" class="quick-link" data-go-page="rules">01. Правила сервера</a>
+            <span class="sep">•</span>
+            <a href="#donate" class="quick-link" data-go-page="donate">02. Привилегии</a>
+            <span class="sep">•</span>
+            <a href="#discord" class="quick-link" data-go-page="discord">03. Наш Discord</a>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="catalyst-frame">
+            <div class="catalyst-glow"></div>
+            <div class="catalyst-ring ring-1"></div>
+            <div class="catalyst-ring ring-2"></div>
+            <img
+              src="assets/server-avatar.png"
+              alt="Sculk Catalyst — аватар сервера"
+              class="catalyst-avatar"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Раздел 1: Правила сервера -->
+    <section class="section page-view" id="rules" data-page="rules">
+      <div class="container">
+        <a href="#home" class="back-home-btn" data-go-page="home">← На главную</a>
+        <div class="section-head">
+          <span class="section-kicker">01 / КОДЕКС ГЛУБИН</span>
+          <h2 class="section-title">Правила сервера</h2>
+          <p class="section-subtitle">
+            Соблюдай простые правила, чтобы игра оставалась честной и приятной для всех.
+          </p>
+        </div>
+
+        <div class="rules-controls">
+          <div class="tabs" id="rules-tabs" role="tablist" aria-label="Категории правил"></div>
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input
+              type="search"
+              id="rules-search"
+              placeholder="Поиск по правилам (например: читы, чат)..."
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <div class="rules-grid" id="rules-list"></div>
+      </div>
+    </section>
+
+    <!-- Раздел 2: Донат -->
+    <section class="section page-view" id="donate" data-page="donate">
+      <div class="container">
+        <a href="#home" class="back-home-btn" data-go-page="home">← На главную</a>
+        <div class="section-head">
+          <span class="section-kicker">02 / ПОДДЕРЖКА ПРОЕКТА</span>
+          <h2 class="section-title">Донат-магазин</h2>
+          <p class="section-subtitle">
+            Выбери привилегию или набор — все средства идут на развитие сервера. Выдача будет синхронизирована напрямую с сервером через наш плагин.
+          </p>
+        </div>
+
+        <div class="donate-toolbar">
+          <div class="tabs" id="donate-tabs" role="tablist" aria-label="Категории доната"></div>
+          <div class="sync-badge" title="Сайт готов к подключению серверного плагина синхронизации">
+            <span class="sync-dot"></span>
+            <span>Подготовка к автовыдаче (плагин)</span>
+          </div>
+        </div>
+
+        <div class="donate-grid" id="donate-list"></div>
+      </div>
+    </section>
+
+    <!-- Раздел 3: Discord -->
+    <section class="section page-view" id="discord" data-page="discord">
+      <div class="container">
+        <a href="#home" class="back-home-btn" data-go-page="home">← На главную</a>
+        <div class="discord-card">
+          <div class="discord-bg-veins" aria-hidden="true"></div>
+          <div class="discord-content">
+            <span class="section-kicker">03 / СООБЩЕСТВО</span>
+            <h2 class="section-title" data-bind="discordServerTitle">Discord-сообщество сервера</h2>
+            <p class="discord-desc" data-bind="discordDescription">
+              Общение с игроками, новости вайпов, розыгрыши, тикеты поддержки и голосовые каналы для совместной игры.
+            </p>
+
+            <div class="discord-features">
+              <div class="discord-feature">
+                <span class="feature-dot"></span>
+                <span>Новости и анонсы обновлений</span>
+              </div>
+              <div class="discord-feature">
+                <span class="feature-dot"></span>
+                <span>Поддержка и тикеты по донату</span>
+              </div>
+              <div class="discord-feature">
+                <span class="feature-dot"></span>
+                <span>Поиск тимейтов и ивенты</span>
+              </div>
+            </div>
+
+            <div class="discord-cta-row">
+              <a
+                href="https://discord.gg/nhn8vzBtx"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-discord btn-lg"
+                data-bind-href="discordUrl"
+              >
+                <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028ZM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z"/>
+                </svg>
+                <span>Присоединиться к Discord</span>
+              </a>
+              <span class="discord-link-preview" data-bind="discordUrl">https://discord.gg/nhn8vzBtx</span>
+            </div>
+          </div>
+
+          <div class="discord-preview-box">
+            <img src="assets/server-avatar.png" alt="Иконка Discord-сервера" class="discord-server-icon" />
+            <div class="discord-preview-meta">
+              <strong data-bind="serverName">SkVanilla</strong>
+              <span>Официальный сервер</span>
+            </div>
+            <div class="discord-channels">
+              <div class="channel-row"># новости-сервера</div>
+              <div class="channel-row"># правила-и-инфо</div>
+              <div class="channel-row"># тикеты-поддержки</div>
+              <div class="channel-row"># общий-чат</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Подвал -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/server-avatar.png" alt="Логотип" class="footer-avatar" />
+        <div>
+          <strong data-bind="serverName">SkVanilla</strong>
+          <p class="footer-note">Не является официальным продуктом Minecraft. Не одобрено и не связано с Mojang AB.</p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="#home" data-go-page="home">Главная</a>
+        <a href="#rules" data-go-page="rules">Правила</a>
+        <a href="#donate" data-go-page="donate">Донат</a>
+        <a href="#discord" data-go-page="discord">Discord</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Модальное окно покупки доната -->
+  <div class="modal-backdrop" id="donate-modal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button type="button" class="modal-close" id="modal-close" aria-label="Закрыть">×</button>
+
+      <span class="modal-kicker">ОФОРМЛЕНИЕ ПОКУПКИ</span>
+      <h3 class="modal-title" id="modal-title">Привилегия</h3>
+      <p class="modal-price" id="modal-price">399 ₽</p>
+      <p class="modal-desc" id="modal-desc"></p>
+
+      <form id="donate-form" class="donate-form">
+        <label class="field-label" for="mc-nickname">Ваш игровой ник в Minecraft</label>
+        <input
+          type="text"
+          id="mc-nickname"
+          name="nickname"
+          placeholder="Например: Steve_2026"
+          minlength="3"
+          maxlength="16"
+          pattern="[A-Za-z0-9_]{3,16}"
+          required
+        />
+        <span class="field-hint">3–16 символов: латинские буквы, цифры и подчёркивание.</span>
+
+        <div class="plugin-notice" id="plugin-notice"></div>
+
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary btn-full" id="modal-submit-btn">
+            Перейти к оформлению
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Всплывающее уведомление -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
