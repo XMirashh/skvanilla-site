@@ -47,8 +47,9 @@
   const onlineTextEl = document.getElementById("server-online-text");
 
   async function fetchServerOnline() {
-    if (!onlineTextEl || !cfg.serverIp) return;
-    const ip = encodeURIComponent(cfg.serverIp);
+    const statusTarget = cfg.serverStatusAddress || cfg.serverIp;
+    if (!onlineTextEl || !statusTarget) return;
+    const ip = encodeURIComponent(statusTarget);
 
     const sources = [
       async () => {

@@ -9,6 +9,7 @@ window.SERVER_CONFIG = {
   serverDescription:
     "Уютный и атмосферный Minecraft-сервер с честной игрой, продуманной экономикой и активным комьюнити.",
   serverIp: "skvanilla.space",
+  serverStatusAddress: "188.127.241.210:25840",
   serverVersion: "26.x • Java Edition",
   discordUrl: "https://discord.gg/nhn8vzBtx",
   discordServerTitle: "Discord-сообщество сервера",
