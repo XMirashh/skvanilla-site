@@ -1934,6 +1934,281 @@ body[data-active-page="donate"] .header-cart-btn {
   margin-top: 0.4rem;
 }
 
+/* =========================================================================
+   НОВОГОДНИЙ ИВЕНТ (шапка Деда Мороза на логотипе + подарок на 3 клика)
+   ========================================================================= */
+.brand-avatar-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.santa-hat {
+  display: none;
+  position: absolute;
+  pointer-events: none;
+  z-index: 4;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
+}
+
+body.ny-active .santa-hat {
+  display: block;
+}
+
+.santa-hat-sm {
+  width: 34px;
+  height: 28px;
+  top: -13px;
+  left: -6px;
+  transform: rotate(-16deg);
+}
+
+.santa-hat-lg {
+  width: 128px;
+  height: 102px;
+  top: -10px;
+  left: 24px;
+  transform: rotate(-15deg);
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+.ny-gift-dock {
+  display: none;
+  position: fixed;
+  right: 26px;
+  bottom: 26px;
+  z-index: 60;
+}
+
+body.ny-active[data-active-page="home"] .ny-gift-dock {
+  display: block;
+}
+
+.ny-gift-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 20px;
+  border: 1.5px solid rgba(255, 216, 0, 0.55);
+  background: linear-gradient(160deg, rgba(16, 30, 38, 0.94), rgba(8, 18, 24, 0.96));
+  cursor: pointer;
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.55),
+    0 0 26px rgba(255, 216, 0, 0.24);
+  transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.ny-gift-btn:hover {
+  transform: translateY(-4px) scale(1.04);
+  border-color: #ffd800;
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.62),
+    0 0 36px rgba(255, 216, 0, 0.45);
+}
+
+.ny-gift-hint {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #ffe066;
+  white-space: nowrap;
+}
+
+.ny-gift-box {
+  width: 56px;
+  height: 56px;
+  display: inline-flex;
+  animation: giftIdleBounce 2.6s ease-in-out infinite;
+}
+
+.ny-gift-box svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 6px 12px rgba(225, 29, 72, 0.35));
+}
+
+.ny-gift-box.shake-1 {
+  animation: giftShake 0.42s ease-in-out;
+}
+
+.ny-gift-box.shake-2 {
+  animation: giftShakeHard 0.48s ease-in-out;
+}
+
+.ny-gift-box.opened .gift-lid {
+  transform: translateY(-8px) rotate(-14deg);
+  transform-origin: center;
+  transition: transform 0.3s ease;
+}
+
+@keyframes giftIdleBounce {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(-3deg); }
+}
+
+@keyframes giftShake {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  20% { transform: rotate(-14deg) scale(1.08); }
+  45% { transform: rotate(14deg) scale(1.1); }
+  70% { transform: rotate(-9deg) scale(1.05); }
+}
+
+@keyframes giftShakeHard {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  15% { transform: rotate(-20deg) scale(1.14); }
+  35% { transform: rotate(20deg) scale(1.16); }
+  55% { transform: rotate(-16deg) scale(1.12); }
+  75% { transform: rotate(12deg) scale(1.08); }
+}
+
+.ny-gift-dots {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.ny-gift-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.ny-gift-dots span.lit {
+  background: #ffd800;
+  transform: scale(1.2);
+  box-shadow: 0 0 8px #ffd800;
+}
+
+.ny-modal {
+  width: min(460px, 100%);
+  padding: 2rem;
+  text-align: center;
+  background: radial-gradient(circle at top, rgba(225, 29, 72, 0.2), transparent 55%), linear-gradient(165deg, #0b1f27, #051116);
+  border-color: rgba(255, 216, 0, 0.55);
+}
+
+.ny-modal-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.ny-pill {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 0.28rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(255, 216, 0, 0.14);
+  border: 1px solid rgba(255, 216, 0, 0.45);
+  color: #ffe066;
+}
+
+.ny-modal-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  color: #ffffff;
+}
+
+.ny-modal-desc {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+.ny-modal-desc strong {
+  color: #ffe066;
+}
+
+.ny-promo-card {
+  width: 100%;
+  padding: 1.1rem 1rem;
+  border-radius: 16px;
+  border: 2px dashed #ffd800;
+  background: rgba(255, 216, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+}
+
+.ny-promo-card:hover {
+  background: rgba(255, 216, 0, 0.15);
+  transform: scale(1.02);
+}
+
+.ny-promo-code {
+  font-family: var(--font-display);
+  font-size: 1.85rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #ffe000;
+  text-shadow: 0 0 20px rgba(255, 224, 0, 0.45);
+}
+
+.ny-promo-copy-hint {
+  font-size: 0.78rem;
+  color: var(--catalyst-bone-muted);
+}
+
+.ny-modal-expire {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--sculk-cyan-bright);
+}
+
+.promo-status-line {
+  font-size: 0.8rem;
+  font-weight: 600;
+  min-height: 1.1em;
+}
+
+.promo-status-line.ok {
+  color: #34d399;
+}
+
+.promo-status-line.err {
+  color: #ff9c8a;
+}
+
+.cart-total-strike {
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  text-decoration: line-through;
+  margin-right: 0.45rem;
+  font-weight: 600;
+}
+
+@media (max-width: 520px) {
+  .santa-hat-lg {
+    width: 92px;
+    height: 74px;
+    top: -6px;
+    left: 16px;
+  }
+
+  .ny-gift-dock {
+    right: 14px;
+    bottom: 14px;
+  }
+
+  .ny-gift-box {
+    width: 46px;
+    height: 46px;
+  }
+}
+
 /* Toast */
 .toast {
   position: fixed;

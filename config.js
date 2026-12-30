@@ -16,6 +16,21 @@ window.SERVER_CONFIG = {
   discordDescription:
     "Общение с игроками, новости вайпов, розыгрыши, тикеты поддержки и голосовые каналы для совместной игры.",
 
+  // Новогодний ивент (чтобы откатить к обычной версии после 10 января — просто поставь enabled: false)
+  newYearEvent: {
+    enabled: true,
+    promoCode: "Skalk27",
+    discountPercent: 50,
+    expiresAt: "2027-01-10T23:59:59+03:00",
+    expiresLabel: "до 10 января 2027"
+  },
+
+  // Промокоды для мгновенного пересчёта цены в корзине (сервер перепроверяет их повторно)
+  promoCodes: {
+    SKALK27: { discountPercent: 50, expiresAt: "2027-01-10T23:59:59+03:00" },
+    SCULK10: { discountPercent: 10, expiresAt: null }
+  },
+
   // Интеграция с бэкендом оплаты (ЮKassa) и плагином SkVanillaDonate
   donateIntegration: {
     enabled: true,

@@ -510,13 +510,57 @@
   const nicknameInput = document.getElementById("mc-nickname");
   const emailInput = document.getElementById("buyer-email");
   const promoInput = document.getElementById("promo-code");
+  const promoStatusLine = document.getElementById("promo-status-line");
   const submitBtn = document.getElementById("modal-submit-btn");
 
   const trashSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>`;
 
-  function renderCartModalItems() {
+  function resolvePromoDiscount(codeRaw) {
+    const clean = String(codeRaw || "").trim().toUpperCase();
+    if (!clean) return { valid: false, code: "", percent: 0, expired: false };
+    const map = cfg.promoCodes || {};
+    const entry = map[clean];
+    if (!entry) return { valid: false, code: clean, percent: 0, expired: false };
+    if (entry.expiresAt && Date.now() > Date.parse(entry.expiresAt)) {
+      return { valid: false, code: clean, percent: 0, expired: true };
+    }
+    return { valid: true, code: clean, percent: Number(entry.discountPercent) || 0, expired: false };
+  }
+
+  function updateCartTotalWithPromo() {
     const { totalSum } = getCartTotals();
-    cartTotalPriceEl.textContent = `${totalSum.toFixed(2)} ₽`;
+    const promoRes = resolvePromoDiscount(promoInput ? promoInput.value : "");
+
+    if (promoStatusLine) {
+      if (!promoInput || !promoInput.value.trim()) {
+        promoStatusLine.textContent = "";
+        promoStatusLine.className = "promo-status-line";
+      } else if (promoRes.valid) {
+        promoStatusLine.textContent = `Промокод ${promoRes.code} применён (−${promoRes.percent}%)`;
+        promoStatusLine.className = "promo-status-line ok";
+      } else if (promoRes.expired) {
+        promoStatusLine.textContent = `Срок действия промокода ${promoRes.code} истёк`;
+        promoStatusLine.className = "promo-status-line err";
+      } else {
+        promoStatusLine.textContent = "Промокод не найден";
+        promoStatusLine.className = "promo-status-line err";
+      }
+    }
+
+    if (promoRes.valid && totalSum > 0) {
+      const discounted = Math.max(1, Math.round(totalSum * (1 - promoRes.percent / 100) * 100) / 100);
+      cartTotalPriceEl.innerHTML = `<span class="cart-total-strike">${totalSum.toFixed(2)} ₽</span>${discounted.toFixed(2)} ₽`;
+    } else {
+      cartTotalPriceEl.textContent = `${totalSum.toFixed(2)} ₽`;
+    }
+  }
+
+  if (promoInput) {
+    promoInput.addEventListener("input", updateCartTotalWithPromo);
+  }
+
+  function renderCartModalItems() {
+    updateCartTotalWithPromo();
 
     if (!cart.length) {
       cartItemsListEl.innerHTML = `<div class="cart-empty">Корзина пока пуста. Добавьте привилегию, услугу или пожертвование.</div>`;
@@ -716,6 +760,103 @@
     window.open(cfg.discordUrl, "_blank", "noopener,noreferrer");
     closeCartModal();
   });
+
+  // ===== НОВОГОДНИЙ ИВЕНТ (шапка Деда Мороза + подарок на 3 клика) =====
+  const ny = cfg.newYearEvent;
+  const nyActive = Boolean(
+    ny && ny.enabled && (!ny.expiresAt || Date.now() <= Date.parse(ny.expiresAt))
+  );
+
+  if (nyActive) {
+    document.body.classList.add("ny-active");
+
+    const giftBtn = document.getElementById("ny-gift-btn");
+    const giftBox = document.getElementById("ny-gift-box");
+    const giftHint = document.getElementById("ny-gift-hint");
+    const giftDots = document.querySelectorAll("#ny-gift-dots span");
+    const nyModal = document.getElementById("ny-gift-modal");
+    const nyModalClose = document.getElementById("ny-modal-close");
+    const nyPromoText = document.getElementById("ny-promo-code-text");
+    const nyDiscountLabel = document.getElementById("ny-discount-label");
+    const nyExpireText = document.getElementById("ny-expire-text");
+    const nyCopyBtn = document.getElementById("ny-copy-promo-btn");
+    const nyApplyBtn = document.getElementById("ny-apply-promo-btn");
+
+    if (nyPromoText) nyPromoText.textContent = ny.promoCode;
+    if (nyDiscountLabel) nyDiscountLabel.textContent = `−${ny.discountPercent}%`;
+    if (nyExpireText) nyExpireText.textContent = `Активен ${ny.expiresLabel} • Многоразовый`;
+    if (nyApplyBtn) nyApplyBtn.textContent = `Применить ${ny.promoCode} и перейти в донат`;
+
+    let giftClicks = 0;
+
+    function openNyModal() {
+      if (!nyModal) return;
+      nyModal.classList.add("open");
+      nyModal.setAttribute("aria-hidden", "false");
+    }
+
+    function closeNyModal() {
+      if (!nyModal) return;
+      nyModal.classList.remove("open");
+      nyModal.setAttribute("aria-hidden", "true");
+    }
+
+    if (giftBtn && giftBox) {
+      giftBtn.addEventListener("click", () => {
+        if (giftClicks >= 3) {
+          openNyModal();
+          return;
+        }
+        giftClicks += 1;
+        giftDots.forEach((dot, idx) => dot.classList.toggle("lit", idx < giftClicks));
+
+        giftBox.classList.remove("shake-1", "shake-2");
+        void giftBox.offsetWidth;
+
+        if (giftClicks === 1) {
+          giftBox.classList.add("shake-1");
+          if (giftHint) giftHint.textContent = "Ещё 2 раза!";
+        } else if (giftClicks === 2) {
+          giftBox.classList.add("shake-2");
+          if (giftHint) giftHint.textContent = "Ещё 1 раз!";
+        } else {
+          giftBox.classList.add("opened");
+          if (giftHint) giftHint.textContent = `Промо: ${ny.promoCode}`;
+          openNyModal();
+        }
+      });
+    }
+
+    if (nyModalClose) nyModalClose.addEventListener("click", closeNyModal);
+    if (nyModal) {
+      nyModal.addEventListener("click", (e) => {
+        if (e.target === nyModal) closeNyModal();
+      });
+    }
+
+    if (nyCopyBtn) {
+      nyCopyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(ny.promoCode);
+          showToast(`Промокод ${ny.promoCode} скопирован!`);
+        } catch {
+          showToast(`Промокод: ${ny.promoCode}`);
+        }
+      });
+    }
+
+    if (nyApplyBtn) {
+      nyApplyBtn.addEventListener("click", () => {
+        if (promoInput) {
+          promoInput.value = ny.promoCode;
+          updateCartTotalWithPromo();
+        }
+        closeNyModal();
+        navigateTo("donate", true);
+        showToast(`Промокод ${ny.promoCode} (−${ny.discountPercent}%) подставлен в корзину!`);
+      });
+    }
+  }
 
   // ===== АНИМАЦИЯ СПОР СКАЛКА НА CANVAS =====
   const canvas = document.getElementById("sculk-canvas");
