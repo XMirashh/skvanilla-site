@@ -655,25 +655,42 @@
       };
     });
 
-    // Точка расширения для будущего плагина и бэкенда синхронизации
+    // Отправка заказа на бэкенд оплаты (ЮKassa / тестовый режим)
     if (cfg.donateIntegration.enabled && cfg.donateIntegration.checkoutEndpoint) {
+      const prevBtnText = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Переход к оплате...";
       try {
+        const emailVal = emailInput ? emailInput.value.trim() : "";
+        const promoVal = promoInput ? promoInput.value.trim() : "";
         const res = await fetch(cfg.donateIntegration.checkoutEndpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             nickname,
-            items: orderItems,
-            totalAmount: totalSum
+            email: emailVal,
+            promo: promoVal,
+            items: orderItems
           })
         });
         const data = await res.json();
+        if (!res.ok) {
+          showToast(data.error || "Не удалось создать платёж");
+          submitBtn.disabled = false;
+          submitBtn.textContent = prevBtnText;
+          return;
+        }
         if (data.checkoutUrl) {
+          cart = [];
+          saveCart();
+          updateCartBadge();
           window.location.href = data.checkoutUrl;
           return;
         }
       } catch {
-        showToast("Ошибка соединения с платёжным сервером");
+        showToast("Нет связи с сервером оплаты. Попробуйте позже.");
+        submitBtn.disabled = false;
+        submitBtn.textContent = prevBtnText;
         return;
       }
     }
