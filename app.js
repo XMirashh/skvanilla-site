@@ -49,6 +49,7 @@
 
   function navigateTo(page, updateHash = true) {
     const target = validPages.has(page) ? page : "home";
+    document.body.setAttribute("data-active-page", target);
 
     pageViews.forEach((section) => {
       section.classList.toggle("active", section.getAttribute("data-page") === target);
@@ -223,7 +224,7 @@
   function updateCartBadge() {
     const { uniqueCount, totalSum } = getCartTotals();
     if (cartCountEl) cartCountEl.textContent = String(uniqueCount);
-    if (cartTotalMiniEl) cartTotalMiniEl.textContent = `${totalSum} ₽`;
+    if (cartTotalMiniEl) cartTotalMiniEl.textContent = `${totalSum.toFixed(2)} ₽`;
   }
 
   function addToCart(itemId, addQty = 1) {
@@ -445,16 +446,22 @@
   // ===== МОДАЛКА КОРЗИНЫ И ОФОРМЛЕНИЯ =====
   const modalBackdrop = document.getElementById("donate-modal");
   const modalCloseBtn = document.getElementById("modal-close");
+  const modalCancelBtn = document.getElementById("modal-cancel-btn");
+  const termsRulesLink = document.getElementById("terms-rules-link");
   const cartItemsListEl = document.getElementById("cart-items-list");
   const cartTotalPriceEl = document.getElementById("cart-total-price");
   const pluginNotice = document.getElementById("plugin-notice");
   const donateForm = document.getElementById("donate-form");
   const nicknameInput = document.getElementById("mc-nickname");
+  const emailInput = document.getElementById("buyer-email");
+  const promoInput = document.getElementById("promo-code");
   const submitBtn = document.getElementById("modal-submit-btn");
+
+  const trashSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>`;
 
   function renderCartModalItems() {
     const { totalSum } = getCartTotals();
-    cartTotalPriceEl.textContent = `${totalSum} ₽`;
+    cartTotalPriceEl.textContent = `${totalSum.toFixed(2)} ₽`;
 
     if (!cart.length) {
       cartItemsListEl.innerHTML = `<div class="cart-empty">Корзина пока пуста. Добавьте привилегию, услугу или пожертвование.</div>`;
@@ -491,13 +498,16 @@
 
         return `
           <div class="cart-item-row">
-            <div class="cart-item-info">
-              <span class="cart-item-name">${titleText}</span>
-              <span class="cart-item-meta">${linePrice} ${escapeHtml(item.currency)}</span>
+            <div class="cart-item-thumb">
+              <img src="assets/favicon.png" alt="" />
             </div>
-            <div class="cart-item-controls">
-              ${stackControls}
-              <button type="button" class="cart-remove-btn" data-cart-remove="${escapeHtml(item.id)}" title="Удалить">×</button>
+            <div class="cart-item-body">
+              <span class="cart-item-name">${titleText}</span>
+              <span class="cart-item-meta">${(item.price * entry.qty).toFixed(2)} ${escapeHtml(item.currency)} / ${entry.qty} шт.</span>
+              <div class="cart-item-controls">
+                <button type="button" class="cart-remove-btn" data-cart-remove="${escapeHtml(item.id)}" title="Удалить">${trashSvg}</button>
+                ${stackControls}
+              </div>
             </div>
           </div>
         `;
@@ -536,9 +546,7 @@
 
   function openCartModal() {
     pluginNotice.textContent = cfg.donateIntegration.notice;
-    submitBtn.textContent = cfg.donateIntegration.enabled
-      ? "Перейти к оплате"
-      : "Оформить через Discord";
+    submitBtn.textContent = "Купить";
     renderCartModalItems();
     modalBackdrop.classList.add("open");
     modalBackdrop.setAttribute("aria-hidden", "false");
@@ -552,6 +560,14 @@
 
   if (openCartBtn) openCartBtn.addEventListener("click", openCartModal);
   modalCloseBtn.addEventListener("click", closeCartModal);
+  if (modalCancelBtn) modalCancelBtn.addEventListener("click", closeCartModal);
+  if (termsRulesLink) {
+    termsRulesLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      closeCartModal();
+      navigateTo("rules", true);
+    });
+  }
   modalBackdrop.addEventListener("click", (e) => {
     if (e.target === modalBackdrop) closeCartModal();
   });
@@ -612,7 +628,12 @@
     const summaryLines = orderItems
       .map((i) => (i.qty > 1 ? `${i.name} — ${i.qty} (${i.price} ₽)` : `${i.name} (${i.price} ₽)`))
       .join(", ");
-    const orderText = `Заказ SkVanilla | Ник: ${nickname} | Товары: ${summaryLines} | Итого: ${totalSum} ₽`;
+    const email = emailInput ? emailInput.value.trim() : "";
+    const promo = promoInput ? promoInput.value.trim() : "";
+    const extraInfo = [email ? `Email: ${email}` : "", promo ? `Промокод: ${promo}` : ""]
+      .filter(Boolean)
+      .join(" | ");
+    const orderText = `Заказ SkVanilla | Ник: ${nickname} | Товары: ${summaryLines} | Итого: ${totalSum.toFixed(2)} ₽${extraInfo ? " | " + extraInfo : ""}`;
     try {
       await navigator.clipboard.writeText(orderText);
       showToast("Заказ скопирован! Отправьте его в Discord.");
