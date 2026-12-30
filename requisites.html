@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Реквизиты и условия — SkVanilla</title>
+  <meta name="description" content="Реквизиты самозанятого, условия оплаты, выдачи цифровых услуг и возврата средств на сервере SkVanilla." />
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=7" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=7" />
+  <style>
+    .legal-wrap {
+      padding: 2.8rem 0 4.5rem;
+    }
+    .legal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1.8rem;
+    }
+    .legal-card {
+      padding: 1.6rem;
+      border-radius: var(--radius-md);
+      background: linear-gradient(160deg, rgba(10, 27, 34, 0.95), rgba(5, 16, 21, 0.96));
+      border: 1px solid var(--border-sculk);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .legal-card h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      color: var(--catalyst-bone);
+    }
+    .legal-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+    .req-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    .req-table tr {
+      border-bottom: 1px dashed rgba(0, 232, 208, 0.16);
+    }
+    .req-table tr:last-child {
+      border-bottom: none;
+    }
+    .req-table th {
+      text-align: left;
+      padding: 0.65rem 0.75rem 0.65rem 0;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+      vertical-align: top;
+    }
+    .req-table td {
+      padding: 0.65rem 0;
+      color: var(--text-main);
+      font-weight: 600;
+      word-break: break-word;
+    }
+    .req-table .mono {
+      font-family: var(--font-mono);
+      color: var(--sculk-cyan-bright);
+    }
+    .req-table a {
+      color: var(--sculk-cyan-bright);
+      text-decoration: none;
+    }
+    .req-table a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="sculk-vignette" aria-hidden="true"></div>
+
+  <header class="header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <img src="assets/server-avatar.png" alt="Аватар SkVanilla" class="brand-avatar" />
+        <span class="brand-text">
+          <span class="brand-name">SkVanilla</span>
+          <span class="brand-sub">26.x • Java Edition</span>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <a href="index.html#donate" class="btn btn-outline btn-sm">← На сайт</a>
+        <a href="https://discord.gg/nhn8vzBtx" target="_blank" rel="noopener noreferrer" class="btn btn-discord btn-sm">
+          <span>Discord</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="legal-wrap">
+      <div class="container">
+        <a href="index.html" class="back-home-btn">← На главную</a>
+
+        <div class="section-head">
+          <span class="section-kicker">ЮРИДИЧЕСКАЯ ИНФОРМАЦИЯ</span>
+          <h1 class="section-title">Реквизиты и условия оказания услуг</h1>
+          <p class="section-subtitle">
+            Официальные реквизиты исполнителя, порядок оплаты, выдачи цифровых услуг и возврата средств на сайте skvanilla.store.
+          </p>
+        </div>
+
+        <div class="legal-card">
+          <h2>Реквизиты самозанятого</h2>
+          <table class="req-table">
+            <tr>
+              <th>Исполнитель:</th>
+              <td>Ларин Максим Алексеевич</td>
+            </tr>
+            <tr>
+              <th>Статус:</th>
+              <td>Плательщик налога на профессиональный доход (самозанятый)</td>
+            </tr>
+            <tr>
+              <th>ИНН:</th>
+              <td class="mono">480502769425</td>
+            </tr>
+            <tr>
+              <th>Телефон:</th>
+              <td><a href="tel:+79802643486">+7 980 264 34 86</a></td>
+            </tr>
+            <tr>
+              <th>Электронная почта:</th>
+              <td><a href="mailto:xmaksim5408@gmail.com">xmaksim5408@gmail.com</a></td>
+            </tr>
+            <tr>
+              <th>Официальный сайт:</th>
+              <td><a href="https://skvanilla.store">https://skvanilla.store</a></td>
+            </tr>
+            <tr>
+              <th>Игровой сервер:</th>
+              <td class="mono">skvanilla.space</td>
+            </tr>
+            <tr>
+              <th>Поддержка в Discord:</th>
+              <td><a href="https://discord.gg/nhn8vzBtx" target="_blank" rel="noopener noreferrer">https://discord.gg/nhn8vzBtx</a></td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="legal-grid">
+          <article class="legal-card">
+            <h2>1. Оплата и доставка услуг</h2>
+            <p>
+              На сайте skvanilla.store предоставляются цифровые внутриигровые услуги и добровольные пожертвования для игрового Minecraft-сервера SkVanilla (skvanilla.space).
+            </p>
+            <p>
+              Оплата принимается онлайн через платёжный сервис ЮKassa (банковские карты МИР/Visa/Mastercard и Система быстрых платежей — СБП). После подтверждения оплаты услуга автоматически активируется на указанный игровой ник в течение 1–5 минут.
+            </p>
+          </article>
+
+          <article class="legal-card">
+            <h2>2. Возврат средств и поддержка</h2>
+            <p>
+              Если услуга не была выдана из-за технической ошибки или платёж прошёл дважды, обратитесь на почту <a href="mailto:xmaksim5408@gmail.com" style="color:var(--sculk-cyan-bright)">xmaksim5408@gmail.com</a> или в Discord, указав игровой ник, дату и номер заказа.
+            </p>
+            <p>
+              Обращения рассматриваются в течение 1–3 рабочих дней. Возврат средств осуществляется на ту же банковскую карту или счёт, с которого была произведена оплата, в соответствии с законодательством РФ.
+            </p>
+          </article>
+
+          <article class="legal-card">
+            <h2>3. Персональные данные</h2>
+            <p>
+              При оформлении заказа запрашивается только игровой никнейм и адрес электронной почты (для направления чека и связи по заказу). Платёжные данные банковских карт вводятся исключительно на защищённой стороне ЮKassa и не хранятся на сайте skvanilla.store.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/server-avatar.png" alt="Логотип SkVanilla" class="footer-avatar" />
+        <div>
+          <strong>SkVanilla</strong>
+          <p class="footer-note">Самозанятый Ларин Максим Алексеевич • ИНН 480502769425</p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Главная</a>
+        <a href="index.html#rules">Правила</a>
+        <a href="index.html#donate">Донат</a>
+        <a href="requisites.html">Реквизиты</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
